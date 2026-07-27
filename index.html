@@ -10,9 +10,9 @@
         
         :root {
             --bg-main: #fcfaf7;
-            --primary: #2d4635; /* Deep Green from Principal's aesthetic */
-            --secondary: #8b5e3c; /* Earthy Brown */
-            --accent: #d4a373; /* Warm Sand */
+            --primary: #2d4635; /* 二中沉穩綠 */
+            --secondary: #8b5e3c; /* 大地棕 */
+            --accent: #d4a373; /* 溫暖沙 */
             --text-main: #2c2c2c;
         }
 
@@ -23,25 +23,25 @@
             scroll-behavior: smooth;
         }
 
-        /* Glassmorphism for modern feel */
+        /* 玻璃擬物化風格 (Glassmorphism) */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px -10px rgba(31, 38, 135, 0.1);
         }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-main); }
-        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+        /* 動畫設定 */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(15px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
 
-        /* Animation classes */
-        .fade-in { animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2); }
 
-        /* Print styles specifically for exporting the Mindset Lab results */
         @media print {
+            body { background-color: white; }
             body * { visibility: hidden; }
             #export-area, #export-area * { visibility: visible; }
             #export-area {
@@ -50,194 +50,245 @@
                 top: 0;
                 width: 100%;
                 background: white;
-                padding: 20mm;
+                padding: 10mm;
+                box-shadow: none;
+                border: none;
             }
             .no-print { display: none !important; }
-            .glass-panel { background: white; border: none; box-shadow: none; }
+            .print-break-inside-avoid { break-inside: avoid; }
         }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-    <nav class="w-full z-50 glass-panel border-b border-gray-200 no-print">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-center h-16 items-center">
-                <div class="flex items-center space-x-3">
+    <nav class="w-full z-50 glass-panel border-b border-gray-200 no-print sticky top-0">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="backToMenu()">
                     <div class="w-10 h-10 bg-[#2d4635] rounded-xl flex items-center justify-center text-white font-bold shadow-md">TC</div>
-                    <span class="text-lg font-bold text-[#2d4635]">臺中二中 Agentic AI 共學營</span>
+                    <span class="text-lg font-bold text-[#2d4635] hidden sm:block">臺中二中 Agentic AI 共學營</span>
+                    <span class="text-lg font-bold text-[#2d4635] sm:hidden">AI 共學營</span>
                 </div>
+                <div class="text-sm font-medium text-gray-500">心智與技能整合系統 v2.0</div>
             </div>
         </div>
     </nav>
 
-    <main class="flex-grow py-12 px-4 sm:px-6 lg:px-8 w-full max-w-4xl mx-auto">
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8 w-full max-w-5xl mx-auto">
         
-        <section id="mindset-lab" class="fade-in">
-            <!-- App Container for Quiz & Checklist -->
+        <section id="app-container" class="fade-in">
             <div class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-gray-100 relative" id="export-area">
                 
-                <!-- Print Header (Hidden on screen) -->
-                <div class="hidden print:block mb-8 text-center border-b-2 border-[#2d4635] pb-4">
-                    <h1 class="text-2xl font-bold text-[#2d4635]">臺中二中 Agentic AI 暑期共學營</h1>
-                    <h2 class="text-lg text-gray-600 mt-1">個人思維進化與 AI 技能檢核紀錄</h2>
-                    <p class="text-sm text-gray-400 mt-2" id="print-date"></p>
+                <!-- 列印用表頭 (螢幕上隱藏) -->
+                <div class="hidden print:block mb-8 text-center border-b-2 border-[#2d4635] pb-6">
+                    <h1 class="text-3xl font-bold text-[#2d4635]">臺中二中 Agentic AI 暑期共學營</h1>
+                    <h2 class="text-xl text-gray-600 mt-2">個人思維進化與 AI 技能檢核紀錄</h2>
+                    <div class="flex justify-between mt-4 text-sm text-gray-500">
+                        <span id="print-date"></span>
+                        <span>身分：高二第二學群</span>
+                    </div>
                 </div>
 
-                <!-- Main Content Area -->
-                <div class="p-8 md:p-12">
+                <div class="p-6 sm:p-10 md:p-12">
                     
-                    <!-- View 1: Welcome Screen -->
-                    <div id="view-start" class="text-center space-y-8 no-print">
-                        <div class="mb-10">
-                            <h2 class="text-3xl font-bold text-[#2d4635] flex justify-center items-center gap-3">
-                                <span class="bg-[#d4a373] text-white w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow">🚀</span>
-                                學生專區：AI 學習歷程工具
-                            </h2>
-                            <p class="text-gray-500 mt-3 max-w-2xl mx-auto">
-                                這不僅是一份測驗，更是你的「心智升級與實務檢核儀」。<br>
-                                請依據老師指示完成，並在最後儲存報表作為學習歷程檔案的素材。
+                    <div id="view-start" class="space-y-10 no-print">
+                        <div class="text-center space-y-4">
+                            <div class="inline-block bg-orange-100 text-[#8b5e3c] px-4 py-1.5 rounded-full text-sm font-bold mb-2">Student Portal</div>
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-[#2d4635]">AI 學習歷程整合儀表板</h2>
+                            <p class="text-gray-500 max-w-2xl mx-auto text-base md:text-lg">
+                                請依據資訊課黃老師的指示，於營隊【第一天】進行心智前測，並於【最後一天】完成後測與技能檢核。完成後可一鍵產出學習歷程檔案。
                             </p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="p-6 bg-green-50 rounded-2xl border border-green-100 hover:shadow-md transition cursor-pointer" onclick="startApp('quiz')">
-                                <div class="text-4xl mb-3">🧠</div>
-                                <h3 class="text-xl font-bold text-[#2d4635] mb-2">1. Naval 思維認知測驗</h3>
-                                <p class="text-sm text-gray-600">檢測你對學習、AI 與未來的底層邏輯。（適用於營隊第一天與最後一天）</p>
-                                <button class="mt-4 bg-[#2d4635] text-white px-6 py-2 rounded-full text-sm">開始測驗</button>
+                            <!-- 測驗入口 -->
+                            <div class="p-8 bg-[#f8fafc] rounded-3xl border-2 border-transparent hover:border-[#d4a373] hover:shadow-lg transition cursor-pointer group relative overflow-hidden" onclick="startApp('quiz')">
+                                <div class="absolute -right-4 -top-4 text-7xl opacity-10 group-hover:scale-110 transition duration-500">🧠</div>
+                                <h3 class="text-2xl font-bold text-[#2d4635] mb-3 relative z-10">第一區：心智實驗室</h3>
+                                <p class="text-sm text-gray-600 mb-6 relative z-10 h-10">Naval 思維認知測驗 (前/後測通用)。透過情境題檢視你的底層邏輯。</p>
+                                <button class="bg-[#2d4635] text-white px-6 py-2.5 rounded-xl text-sm font-medium group-hover:bg-[#1a2a20] transition relative z-10 shadow">進入測驗 →</button>
                             </div>
-                            <div class="p-6 bg-blue-50 rounded-2xl border border-blue-100 hover:shadow-md transition cursor-pointer" onclick="startApp('checklist')">
-                                <div class="text-4xl mb-3">✅</div>
-                                <h3 class="text-xl font-bold text-blue-900 mb-2">2. AI 技能與倫理檢核表</h3>
-                                <p class="text-sm text-gray-600">確認你是否已掌握 Agentic AI 的操作要領與使用規範。（營隊結束時填寫）</p>
-                                <button class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-full text-sm">進行檢核</button>
+
+                            <!-- 檢核入口 -->
+                            <div class="p-8 bg-[#eff6ff] rounded-3xl border-2 border-transparent hover:border-blue-400 hover:shadow-lg transition cursor-pointer group relative overflow-hidden" onclick="startApp('checklist')">
+                                <div class="absolute -right-4 -top-4 text-7xl opacity-10 group-hover:scale-110 transition duration-500">✅</div>
+                                <h3 class="text-2xl font-bold text-blue-900 mb-3 relative z-10">第二區：技能檢核表</h3>
+                                <p class="text-sm text-gray-600 mb-6 relative z-10 h-10">AI 技能與倫理達成度確認。請於營隊專案開發完畢後進行勾選。</p>
+                                <button class="bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium group-hover:bg-blue-700 transition relative z-10 shadow">開始檢核 →</button>
                             </div>
+                        </div>
+
+                        <!-- 狀態提示 -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center">
+                            <p class="text-sm text-gray-500">💡 <span class="font-bold">溫馨提示</span>：當兩區皆完成（或欲記錄當下進度）時，可點擊下方按鈕生成報表。</p>
+                            <button onclick="showResultView()" class="mt-3 border-2 border-[#2d4635] text-[#2d4635] px-8 py-2 rounded-xl text-sm font-bold hover:bg-[#2d4635] hover:text-white transition">預覽 / 匯出學習歷程報表</button>
                         </div>
                     </div>
 
-                    <!-- View 2: Naval Quiz -->
-                    <div id="view-quiz" class="hidden space-y-8">
-                        <div class="flex justify-between items-center text-sm text-gray-400 font-medium no-print">
-                            <span id="quiz-progress-text" class="text-[#d4a373]">Question 1 of 7</span>
-                            <div class="w-1/2 bg-gray-100 rounded-full h-2 overflow-hidden">
-                                <div id="quiz-progress-bar" class="bg-[#d4a373] h-full transition-all duration-300" style="width: 14%;"></div>
-                            </div>
-                            <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-600 underline">返回</button>
+                    <div id="view-quiz" class="hidden space-y-8 fade-in">
+                        <div class="flex justify-between items-center text-sm font-medium no-print mb-4">
+                            <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-700 flex items-center gap-1"><span class="text-lg">←</span> 返回</button>
+                            <span id="quiz-progress-text" class="text-[#d4a373] bg-orange-50 px-4 py-1 rounded-full">問題 1 / 7</span>
+                        </div>
+                        
+                        <!-- 進度條 -->
+                        <div class="w-full bg-gray-100 rounded-full h-2 mb-8 no-print">
+                            <div id="quiz-progress-bar" class="bg-[#d4a373] h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
                         </div>
 
-                        <div class="min-h-[250px] flex flex-col justify-center">
-                            <h3 id="q-title" class="text-2xl md:text-3xl font-bold text-[#2d4635] mb-6 leading-relaxed"></h3>
+                        <div class="min-h-[300px] flex flex-col justify-start">
+                            <h3 id="q-title" class="text-2xl md:text-3xl font-bold text-[#2d4635] mb-4 leading-snug"></h3>
                             <p id="q-desc" class="text-gray-500 mb-8 whitespace-pre-line text-lg"></p>
 
-                            <!-- Options Container -->
+                            <!-- 選擇題選項容器 (改為三選一) -->
                             <div id="q-options" class="grid gap-4 w-full"></div>
                             
-                            <!-- Textarea Container -->
+                            <!-- 簡答題輸入容器 -->
                             <div id="q-text-input" class="hidden w-full space-y-4">
-                                <textarea id="text-answer" rows="5" class="w-full p-5 rounded-2xl border-2 border-gray-200 focus:border-[#d4a373] focus:ring-0 text-gray-700 text-lg resize-none shadow-inner bg-gray-50" placeholder="請寫下你真實的想法，這將成為你學習歷程的亮點..."></textarea>
+                                <textarea id="text-answer" rows="5" class="w-full p-5 rounded-2xl border-2 border-gray-200 focus:border-[#d4a373] text-gray-700 text-lg resize-none bg-gray-50 transition shadow-inner" placeholder="請寫下你真實的想法，這將成為你學習歷程的亮點..."></textarea>
                                 <div class="flex justify-end">
-                                    <button onclick="submitTextAnswer()" class="bg-[#2d4635] text-white px-8 py-3 rounded-xl font-bold shadow hover:bg-[#1f3025] transition flex items-center gap-2">
-                                        下一步 <span>→</span>
+                                    <button onclick="submitTextAnswer()" class="bg-[#2d4635] text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-[#1f3025] transition hover:-translate-y-0.5">
+                                        下一步 →
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- View 3: AI Checklist -->
-                    <div id="view-checklist" class="hidden space-y-6">
-                        <div class="flex justify-between items-center border-b pb-4 mb-4 no-print">
-                            <h3 class="text-2xl font-bold text-blue-900">AI 技能與倫理檢核表</h3>
-                            <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-600 underline text-sm">返回選單</button>
+                    <div id="view-checklist" class="hidden space-y-6 fade-in">
+                        <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-4 no-print">
+                            <h3 class="text-2xl md:text-3xl font-bold text-blue-900">AI 技能與倫理檢核</h3>
+                            <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-700 flex items-center gap-1"><span class="text-lg">←</span> 返回</button>
                         </div>
                         
-                        <p class="text-gray-600 text-sm print:mb-4">請誠實勾選你在此次 Agentic AI 營隊中已達成的事項：</p>
-
-                        <div class="space-y-3" id="checklist-container">
-                            <!-- Populated by JS -->
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-sm text-blue-800 no-print">
+                            <strong>作答說明：</strong>請誠實回顧本次營隊歷程，勾選你確實「已經達成」或「能獨立操作」的項目。
                         </div>
 
-                        <div class="mt-8 flex justify-end no-print">
-                             <button onclick="finishChecklist()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold shadow hover:bg-blue-700 transition">
-                                完成檢核並生成報表
+                        <div class="space-y-3 mt-6" id="checklist-container">
+                            <!-- 由 JS 動態生成選項 -->
+                        </div>
+
+                        <div class="mt-8 flex justify-end no-print pt-6 border-t border-gray-100">
+                             <button onclick="backToMenu()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-blue-700 transition hover:-translate-y-0.5">
+                                儲存並返回首頁
                             </button>
                         </div>
                     </div>
 
-                    <!-- View 4: Combined Result / Export View -->
-                    <div id="view-result" class="hidden space-y-8">
-                        <div class="bg-green-50 border border-green-200 p-6 rounded-2xl print:border-none print:p-0 print:bg-white">
-                            <h3 class="text-2xl font-bold text-[#2d4635] mb-2 print:hidden">🎉 完成！你的專屬紀錄已生成</h3>
-                            <p class="text-gray-600 text-sm print:hidden">你已完成本次的自我覺察與檢核。點擊下方按鈕將此頁面另存為 PDF，作為學習歷程檔案的附件。</p>
+                    <div id="view-result" class="hidden space-y-8 fade-in">
+                        
+                        <div class="flex justify-between items-center no-print mb-6">
+                            <h3 class="text-2xl font-bold text-[#2d4635]">📊 你的專屬學習紀錄</h3>
+                            <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-700 flex items-center gap-1"><span class="text-lg">←</span> 返回修改</button>
                         </div>
 
-                        <!-- Rendered Summary Area -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 print:grid-cols-1 print:gap-6">
+                        <!-- 兩欄式報告版面 (列印時也是兩欄或依序排版) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print:grid-cols-1 print:gap-8">
                             
-                            <!-- Quiz Summary -->
+                            <!-- 心智測驗總結 -->
                             <div class="space-y-4">
-                                <h4 class="font-bold text-lg text-[#8b5e3c] border-b pb-2">🧠 心智測驗反思紀錄</h4>
+                                <h4 class="font-bold text-xl text-[#8b5e3c] border-b-2 border-[#d4a373] pb-2 flex items-center gap-2">
+                                    <span>🧠</span> 心智實驗室 反思紀錄
+                                </h4>
                                 <div id="summary-quiz" class="space-y-4 text-sm text-gray-700"></div>
                             </div>
 
-                            <!-- Checklist Summary -->
+                            <!-- 技能檢核總結 -->
                             <div class="space-y-4">
-                                <h4 class="font-bold text-lg text-blue-800 border-b pb-2">✅ AI 技能與倫理達成</h4>
-                                <div id="summary-checklist" class="space-y-2 text-sm text-gray-700"></div>
+                                <h4 class="font-bold text-xl text-blue-800 border-b-2 border-blue-300 pb-2 flex items-center gap-2">
+                                    <span>✅</span> AI 技能與倫理 達成狀況
+                                </h4>
+                                <div id="summary-checklist" class="space-y-3 text-sm text-gray-700"></div>
                             </div>
 
                         </div>
 
-                        <!-- Action Buttons -->
-                        <div class="flex flex-col sm:flex-row justify-center gap-4 mt-12 pt-8 border-t no-print">
-                            <button onclick="exportToPDF()" class="bg-[#d4a373] text-white px-8 py-4 rounded-xl font-bold shadow-lg hover:bg-[#c39160] transition-transform transform hover:-translate-y-1 flex items-center justify-center gap-2">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                儲存為 PDF / 列印截圖
+                        <!-- 匯出按鈕區 -->
+                        <div class="flex flex-col sm:flex-row justify-center gap-4 mt-12 pt-8 border-t border-gray-100 no-print">
+                            <button onclick="window.print()" class="bg-[#d4a373] text-white px-8 py-4 rounded-xl font-bold shadow-lg hover:bg-[#c39160] transition hover:-translate-y-1 flex items-center justify-center gap-2 text-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                列印 / 儲存為 PDF
                             </button>
-                            <button onclick="backToMenu()" class="border-2 border-gray-300 text-gray-600 px-8 py-4 rounded-xl font-bold hover:bg-gray-50 transition flex items-center justify-center">
-                                返回選單
-                            </button>
+                            <p class="text-xs text-gray-400 text-center sm:hidden mt-2">提示：若使用手機，建議截圖保存。</p>
                         </div>
                     </div>
 
                 </div>
             </div>
         </section>
-
     </main>
 
     <footer class="bg-[#1f3025] text-white py-6 text-center no-print border-t-4 border-[#d4a373] mt-auto">
-        <p class="text-sm opacity-80 mb-1">臺中二中 × 長庚大學資工系</p>
+        <p class="text-sm font-medium mb-1">國立臺中第二高級中學 × 長庚大學資工系</p>
         <p class="text-xs text-white/50">「對行動不耐煩，對結果有耐心。」 —— Naval Ravikant</p>
     </footer>
 
     <script>
-        // --- Mindset Lab & Checklist Data ---
+        // 定義三選一的心智測驗題庫 (選項順序固定，避免每次重新渲染錯亂)
+        // 設計理念：A=常規競爭陷阱(代理人), B=看似積極但缺乏槓桿的乖學生陷阱, C=Naval槓桿思維(委託人)
         const quizData = [
-            { type: 'mcq', q: "關於「學習與競爭」，你目前更傾向哪一種心態？", 
-              opts: ["【常規思維】我要努力學習大家都在學的東西（例如：背單字、刷題本），在考試中打敗別人，獲得高分與地位。", 
-                     "【Naval思維】我要去尋找自己熱愛、且社會無法輕易訓練他人取代我的「特殊知識」，創造自己的價值。"] },
-            { type: 'mcq', q: "關於「AI 工具（如 Codex）」，你認為它對你而言是什麼？", 
-              opts: ["【常規思維】它是一個能幫我快速寫完作業、讓我偷懶的作弊工具。", 
-                     "【Naval思維】它是我的「槓桿」——能無限放大我的判斷力。"] },
-            { type: 'mcq', q: "【委託人與代理人框架】在這個小組 AI 開發專案中，你認為自己的角色是什麼？", 
-              opts: ["【代理人】我是來完成教務處和老師規定的任務，拿個證明就好。", 
-                     "【委託人】我是這個專案的「擁有者」，這是我未來升學的資產，我要為最終的產出負責。"] },
-            { type: 'mcq', q: "【迎難而上框架】開發時遇到大腦覺得很痛苦的 bug 時，直覺反應是？", 
-              opts: ["避開它，找一個最簡單的替代方案交差，不想承受短期的痛苦。", 
-                     "迎難而上，因為克服它能帶來長期的能力複利。"] },
-            { type: 'mcq', q: "【無法決定就是不框架】小組猶豫不決無法決定是否加入複雜功能時，該怎麼做？", 
-              opts: ["花大量時間開會爭論，直到有人妥協。", 
-                     "如果無法立刻下定決心說「是」，那就直接說「不」，放棄這個選項。"] },
-            { type: 'text', q: "【禁區警示：應該 vs 選擇】", 
-              desc: "Naval 說：「當『應該』出現在腦海時，代表你屈服於社會制約。」\n你打算如何轉變心態，從「我應該來上暑輔」變成「我主動選擇利用 AI 槓桿」？" },
-            { type: 'text', q: "【定義你的特殊知識】", 
-              desc: "結合你高二第二類組的背景，你希望能在這三週長出什麼樣的「特殊知識」？（如：精準的需求描述能力）" }
+            { 
+              type: 'mcq', 
+              q: "1. 關於「學習與競爭」，你目前更傾向哪一種心態？", 
+              opts: [
+                  "【競爭導向】我要努力學習大家都在學的東西（例如狂刷題本），在考試中打敗別人，獲得高分與好學校的地位。", 
+                  "【履歷導向】我要做個全方位的優秀學生，報名參加各種營隊和比賽來豐富學習歷程，讓大學教授喜歡我。",
+                  "【價值導向】我要去尋找自己熱愛、且社會無法輕易訓練他人取代我的「特殊知識」，創造自己獨特的價值。"
+              ] 
+            },
+            { 
+              type: 'mcq', 
+              q: "2. 關於「AI 工具（如 Codex, ChatGPT）」，你認為它對你而言是什麼？", 
+              opts: [
+                  "【作弊心態】它是一個能幫我快速寫完作業、讓我偷懶的工具，最好不要被老師發現。", 
+                  "【檢索心態】它是一個更高級的 Google 搜尋引擎，可以幫我快速整理資料，節省找答案的時間。",
+                  "【槓桿心態】它是我的「槓桿」神隊友——能快速生成程式碼與內容，無限放大我的思考與判斷力。"
+              ] 
+            },
+            { 
+              type: 'mcq', 
+              q: "3. 【委託人與代理人框架】在這個小組 AI 開發專案中，你認為自己的角色是什麼？", 
+              opts: [
+                  "【打工仔代理人】我是來完成教務處和老師規定的任務，隨便做做，拿個研習證明就好。", 
+                  "【乖學生代理人】我會把被分配到的份內工作做好，不拖累團隊，但最後的決定權交給組長或老師就好。",
+                  "【專案擁有者】我是這個專案的「委託人」，這是我未來能力的資產，我要對最終成品的品質負全責。"
+              ] 
+            },
+            { 
+              type: 'mcq', 
+              q: "4. 【迎難而上框架】開發時遇到大腦覺得很痛苦的 bug 或程式邏輯卡關時，直覺反應是？", 
+              opts: [
+                  "【逃避痛苦】立刻放棄這個功能，找一個最簡單的替代方案交差。", 
+                  "【依賴捷徑】直接把問題丟給 AI，不管邏輯是什麼，直接複製貼上 AI 給的答案來修復。",
+                  "【迎難而上】即使痛苦，也要運用 AI 擔任家教，跟它對話直到我完全理解問題的底層邏輯，獲取能力複利。"
+              ] 
+            },
+            { 
+              type: 'mcq', 
+              q: "5. 【無法決定就是不框架】小組猶豫不決，無法決定是否要加入某個看起來很炫但很複雜的功能時，該怎麼做？", 
+              opts: [
+                  "【無效爭論】花大量時間開會爭論，直到有人不情願地妥協。", 
+                  "【效率至上】直接擲骰子或猜拳決定，不要浪費時間，趕快往下做就好。",
+                  "【果斷說不】如果無法立刻下定決心說「是」，那就直接說「不」，放棄這個選項，避免專案失焦。"
+              ] 
+            },
+            { 
+              type: 'text', 
+              q: "6. 【禁區警示：應該 vs 選擇】", 
+              desc: "Naval 說：「當『應該』出現在腦海時，代表你屈服於社會制約。」\n你打算如何轉變心態，從「我應該來上暑輔」變成「我主動選擇利用 AI 槓桿」？" 
+            },
+            { 
+              type: 'text', 
+              q: "7. 【定義你的特殊知識】", 
+              desc: "結合你高二第二類組的背景，你希望能在這三週長出什麼樣的「特殊知識」？（例如：精準的 Prompt 需求描述能力、拆解系統的邏輯等）" 
+            }
         ];
 
+        // AI 技能檢核表資料 (保留原先設定)
         const checklistData = [
             "我已了解 Agentic AI 與一般聊天 AI 的差異，並能具體說明。",
-            "我已成功安裝並登入 OpenAI Codex 開發環境。",
+            "我已成功安裝並登入 OpenAI Codex (或相關 AI 平台) 開發環境。",
             "我能運用提示語（Prompt）指揮 AI 生成符合需求的基礎程式碼。",
             "當程式碼出現錯誤時，我能嘗試閱讀錯誤訊息或請 AI 協助除錯（Debug）。",
             "在小組協作中，我清楚自己的分工並主動完成任務。",
@@ -245,18 +296,18 @@
             "我已將本次的開發歷程與心得，記錄下來作為學習歷程檔案的素材。"
         ];
 
-        // State
+        // 系統狀態變數
         let currentQIndex = 0;
-        let userQuizAnswers = [];
-        let userChecklistAnswers = new Set();
+        let userQuizAnswers = []; // 儲存心智測驗答案
+        let userChecklistAnswers = new Set(); // 儲存勾選的技能
 
-        // --- App Navigation Logic ---
         function startApp(type) {
             document.getElementById('view-start').classList.add('hidden');
+            
             if (type === 'quiz') {
                 document.getElementById('view-quiz').classList.remove('hidden');
-                currentQIndex = 0;
-                userQuizAnswers = [];
+                // 若已有答案則從最後答題處繼續，否則重新開始
+                if(userQuizAnswers.length === 0) currentQIndex = 0;
                 renderQuizStep();
             } else if (type === 'checklist') {
                 document.getElementById('view-checklist').classList.remove('hidden');
@@ -265,6 +316,7 @@
         }
 
         function backToMenu() {
+            // 隱藏所有視圖，顯示首頁
             ['view-quiz', 'view-checklist', 'view-result'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
@@ -272,15 +324,23 @@
             window.scrollTo(0, 0);
         }
 
-        // --- Quiz Logic ---
         function renderQuizStep() {
+            if (currentQIndex >= quizData.length) {
+                // 測驗完成，返回首頁
+                backToMenu();
+                return;
+            }
+
             const data = quizData[currentQIndex];
             
-            // Progress
+            // 更新進度與標題
             document.getElementById('quiz-progress-text').innerText = `問題 ${currentQIndex + 1} / ${quizData.length}`;
-            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizData.length) * 100}%`;
             
-            // Text
+            // 動畫進度條
+            setTimeout(() => {
+                document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex) / quizData.length) * 100}%`;
+            }, 50);
+
             document.getElementById('q-title').innerText = data.q;
             document.getElementById('q-desc').innerText = data.desc || "";
             document.getElementById('q-desc').style.display = data.desc ? 'block' : 'none';
@@ -292,58 +352,77 @@
             if (data.type === 'mcq') {
                 optsDiv.classList.remove('hidden');
                 txtDiv.classList.add('hidden');
+                
+                // 渲染三個選項，加入 hover 效果與微小的延遲出現動畫
                 optsDiv.innerHTML = data.opts.map((opt, idx) => `
-                    <button onclick="handleMCQ('${opt}')" class="w-full text-left p-5 rounded-2xl border-2 border-gray-100 hover:border-[#d4a373] hover:bg-orange-50 transition group shadow-sm bg-white">
-                        <span class="text-gray-700 text-lg">${opt}</span>
+                    <button onclick="handleMCQ('${opt.replace(/'/g, "\\'")}')" 
+                            class="w-full text-left p-5 rounded-2xl border-2 border-gray-100 hover:border-[#d4a373] hover:bg-orange-50 transition-all duration-200 shadow-sm bg-white hover:shadow-md transform hover:-translate-y-0.5 animate-[fadeIn_0.3s_ease-out_both]"
+                            style="animation-delay: ${idx * 0.1}s">
+                        <span class="text-gray-700 text-[1.05rem] leading-relaxed">${opt}</span>
                     </button>
                 `).join('');
             } else {
                 optsDiv.classList.add('hidden');
                 txtDiv.classList.remove('hidden');
-                txtArea.value = "";
-                txtArea.focus();
+                
+                // 如果之前有答過，帶入舊答案
+                const existingAnswer = userQuizAnswers.find(a => a.q === data.q);
+                txtArea.value = existingAnswer ? existingAnswer.a : "";
+                
+                setTimeout(() => txtArea.focus(), 100);
             }
         }
 
         function handleMCQ(answerText) {
-            userQuizAnswers.push({ q: quizData[currentQIndex].q, a: answerText });
-            nextQuizStep();
+            // 尋找是否已答過此題，若有則覆蓋，無則新增
+            const existingIdx = userQuizAnswers.findIndex(a => a.q === quizData[currentQIndex].q);
+            if (existingIdx > -1) {
+                userQuizAnswers[existingIdx].a = answerText;
+            } else {
+                userQuizAnswers.push({ q: quizData[currentQIndex].q, a: answerText });
+            }
+            
+            // 延遲一下讓點擊效果浮現
+            setTimeout(nextQuizStep, 150);
         }
 
         function submitTextAnswer() {
             const text = document.getElementById('text-answer').value.trim();
             if (text === "") {
-                const originalPlaceholder = document.getElementById('text-answer').placeholder;
-                document.getElementById('text-answer').placeholder = "請至少寫下幾句話喔！這很重要！";
-                document.getElementById('text-answer').classList.add('border-red-300', 'bg-red-50');
+                const textArea = document.getElementById('text-answer');
+                const originalPlaceholder = textArea.placeholder;
+                textArea.placeholder = "這題很重要！請簡單寫下你的真實想法喔...";
+                textArea.classList.add('border-red-300', 'bg-red-50');
                 setTimeout(() => {
-                    document.getElementById('text-answer').placeholder = originalPlaceholder;
-                    document.getElementById('text-answer').classList.remove('border-red-300', 'bg-red-50');
+                    textArea.placeholder = originalPlaceholder;
+                    textArea.classList.remove('border-red-300', 'bg-red-50');
                 }, 2000);
                 return;
             }
-            userQuizAnswers.push({ q: quizData[currentQIndex].q, a: text });
+            
+            const existingIdx = userQuizAnswers.findIndex(a => a.q === quizData[currentQIndex].q);
+            if (existingIdx > -1) {
+                userQuizAnswers[existingIdx].a = text;
+            } else {
+                userQuizAnswers.push({ q: quizData[currentQIndex].q, a: text });
+            }
             nextQuizStep();
         }
 
         function nextQuizStep() {
             currentQIndex++;
-            if (currentQIndex >= quizData.length) {
-                document.getElementById('view-quiz').classList.add('hidden');
-                showResultView();
-            } else {
-                renderQuizStep();
-            }
+            renderQuizStep();
         }
 
-        // --- Checklist Logic ---
         function renderChecklist() {
             const container = document.getElementById('checklist-container');
             container.innerHTML = checklistData.map((item, idx) => `
-                <label class="flex items-start gap-3 p-4 rounded-xl border border-gray-100 hover:bg-blue-50 cursor-pointer transition">
-                    <input type="checkbox" class="w-5 h-5 mt-0.5 text-blue-600 rounded focus:ring-blue-500" 
-                           onchange="toggleChecklist(${idx})" ${userChecklistAnswers.has(idx) ? 'checked' : ''}>
-                    <span class="text-gray-700">${item}</span>
+                <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50 cursor-pointer transition-all duration-200">
+                    <div class="relative flex items-center mt-1">
+                        <input type="checkbox" class="peer w-6 h-6 border-2 border-gray-300 rounded text-blue-600 focus:ring-blue-500 cursor-pointer transition-colors" 
+                               onchange="toggleChecklist(${idx})" ${userChecklistAnswers.has(idx) ? 'checked' : ''}>
+                    </div>
+                    <span class="text-gray-700 text-base flex-1 pt-0.5 peer-checked:text-blue-900 peer-checked:font-medium transition-colors">${item}</span>
                 </label>
             `).join('');
         }
@@ -356,57 +435,73 @@
             }
         }
 
-        function finishChecklist() {
-            document.getElementById('view-checklist').classList.add('hidden');
-            showResultView();
-        }
-
-        // --- Result & Export Logic ---
         function showResultView() {
+            // 隱藏其他視圖，顯示報表
+            ['view-start', 'view-quiz', 'view-checklist'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
             document.getElementById('view-result').classList.remove('hidden');
             
-            // Set Date
+            // 設定列印日期
             const today = new Date();
-            document.getElementById('print-date').innerText = `檢核日期：${today.toLocaleDateString('zh-TW')} | 國立臺中第二高級中學`;
+            document.getElementById('print-date').innerText = `產出日期：${today.toLocaleDateString('zh-TW')} | 審核：資訊科`;
 
-            // Render Quiz Summary
+            // 1. 渲染心智測驗結果
             const quizSummary = document.getElementById('summary-quiz');
             if (userQuizAnswers.length === 0) {
-                quizSummary.innerHTML = `<p class="text-gray-400 italic bg-gray-50 p-4 rounded-xl">尚未完成心智測驗。</p>`;
+                quizSummary.innerHTML = `
+                    <div class="bg-gray-50 border border-dashed border-gray-300 p-6 rounded-2xl text-center text-gray-500">
+                        尚未進行心智測驗。請返回首頁進入「第一區」作答。
+                    </div>`;
             } else {
                 quizSummary.innerHTML = userQuizAnswers.map(ans => `
-                    <div class="mb-3 break-inside-avoid bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                        <p class="font-bold text-gray-800 mb-1 text-sm">${ans.q}</p>
-                        <p class="text-gray-600 text-sm bg-orange-50/50 p-2 rounded">${ans.a}</p>
+                    <div class="mb-4 print-break-inside-avoid bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+                        <p class="font-bold text-gray-800 mb-2 text-sm">${ans.q}</p>
+                        <p class="text-gray-700 text-sm bg-orange-50/50 p-3 rounded-lg border-l-4 border-[#d4a373]">${ans.a}</p>
                     </div>
                 `).join('');
+                
+                // 檢查是否做完 7 題
+                if (userQuizAnswers.length < quizData.length) {
+                    quizSummary.innerHTML += `
+                        <div class="text-center text-orange-600 text-sm font-bold mt-4 p-2 bg-orange-50 rounded-lg no-print">
+                            ⚠️ 注意：您還有測驗題目尚未完成喔！
+                        </div>`;
+                }
             }
 
-            // Render Checklist Summary
+            // 2. 渲染技能檢核表結果
             const checkSummary = document.getElementById('summary-checklist');
-            if (userChecklistAnswers.size === 0) {
-                checkSummary.innerHTML = `<p class="text-gray-400 italic bg-gray-50 p-4 rounded-xl">尚未進行技能檢核。</p>`;
+            const total = checklistData.length;
+            const completed = userChecklistAnswers.size;
+            
+            if (completed === 0) {
+                checkSummary.innerHTML = `
+                    <div class="bg-gray-50 border border-dashed border-gray-300 p-6 rounded-2xl text-center text-gray-500">
+                        尚未進行技能檢核。請返回首頁進入「第二區」勾選。
+                    </div>`;
             } else {
-                let html = '<ul class="space-y-2">';
+                let html = '<div class="space-y-3 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">';
                 checklistData.forEach((item, idx) => {
-                    if (userChecklistAnswers.has(idx)) {
-                        html += `<li class="flex gap-2"><span class="text-green-500">✔</span> <span>${item}</span></li>`;
-                    }
+                    const isChecked = userChecklistAnswers.has(idx);
+                    const icon = isChecked ? '<span class="text-green-500 font-bold text-lg">✔</span>' : '<span class="text-gray-300">○</span>';
+                    const textColor = isChecked ? 'text-gray-800 font-medium' : 'text-gray-400 line-through';
+                    html += `<div class="flex gap-3 items-start"><div class="mt-[-2px]">${icon}</div> <span class="${textColor} text-sm">${item}</span></div>`;
                 });
-                html += '</ul>';
+                html += '</div>';
                 
-                const total = checklistData.length;
-                const completed = userChecklistAnswers.size;
-                html += `<div class="mt-4 p-3 bg-blue-50 text-blue-800 rounded-lg font-bold text-center border border-blue-100">
-                            技能達成率：${Math.round((completed/total)*100)}% (${completed}/${total})
-                         </div>`;
+                // 達成率視覺化
+                const rate = Math.round((completed / total) * 100);
+                let rateColorClass = rate === 100 ? 'bg-green-100 text-green-800 border-green-200' : 'bg-blue-50 text-blue-800 border-blue-100';
+                
+                html += `
+                    <div class="mt-5 p-4 ${rateColorClass} rounded-xl font-bold flex justify-between items-center border">
+                         <span>AI 技能達成率</span>
+                         <span class="text-lg">${rate}% (${completed}/${total})</span>
+                    </div>`;
                 
                 checkSummary.innerHTML = html;
             }
-        }
-
-        function exportToPDF() {
-            window.print();
         }
     </script>
 </body>
