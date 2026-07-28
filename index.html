@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agentic AI 共學營：心智實驗室</title>
+    <title>Agentic AI 共學營：心智與技能整合系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
@@ -40,6 +40,7 @@
 
         textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2); }
 
+        /* 列印與匯出樣式設定 */
         @media print {
             body { background-color: white; }
             body * { visibility: hidden; }
@@ -91,6 +92,7 @@
 
                 <div class="p-6 sm:p-10 md:p-12">
                     
+                    <!-- 首頁：雙入口導覽 -->
                     <div id="view-start" class="space-y-10 no-print">
                         <div class="text-center space-y-4">
                             <div class="inline-block bg-orange-100 text-[#8b5e3c] px-4 py-1.5 rounded-full text-sm font-bold mb-2">Student Portal</div>
@@ -106,7 +108,7 @@
                                 <div class="absolute -right-4 -top-4 text-7xl opacity-10 group-hover:scale-110 transition duration-500">🧠</div>
                                 <h3 class="text-2xl font-bold text-[#2d4635] mb-3 relative z-10">第一區：心智實驗室</h3>
                                 <p class="text-sm text-gray-600 mb-6 relative z-10 h-10">Naval 思維認知測驗 (前/後測通用)。透過情境題檢視你的底層邏輯。</p>
-                                <button class="bg-[#2d4635] text-white px-6 py-2.5 rounded-xl text-sm font-medium group-hover:bg-[#1a2a20] transition relative z-10 shadow">進入測驗 →</button>
+                                <button class="bg-[#2d4635] text-white px-6 py-2.5 rounded-xl text-sm font-medium group-hover:bg-[#1a2a20] transition relative z-10 shadow">進入作答區 →</button>
                             </div>
 
                             <!-- 檢核入口 -->
@@ -118,13 +120,14 @@
                             </div>
                         </div>
 
-                        <!-- 狀態提示 -->
+                        <!-- 狀態提示與報表產出按鈕 -->
                         <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center">
-                            <p class="text-sm text-gray-500">💡 <span class="font-bold">溫馨提示</span>：當兩區皆完成（或欲記錄當下進度）時，可點擊下方按鈕生成報表。</p>
+                            <p class="text-sm text-gray-500">💡 <span class="font-bold">溫馨提示</span>：當兩區皆完成（或欲記錄當下進度）時，可點擊下方按鈕生成對比報表。</p>
                             <button onclick="showResultView()" class="mt-3 border-2 border-[#2d4635] text-[#2d4635] px-8 py-2 rounded-xl text-sm font-bold hover:bg-[#2d4635] hover:text-white transition">預覽 / 匯出學習歷程報表</button>
                         </div>
                     </div>
 
+                    <!-- 視圖：心智測驗 -->
                     <div id="view-quiz" class="hidden space-y-8 fade-in">
                         <div class="flex justify-between items-center text-sm font-medium no-print mb-4">
                             <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-700 flex items-center gap-1"><span class="text-lg">←</span> 返回</button>
@@ -140,7 +143,7 @@
                             <h3 id="q-title" class="text-2xl md:text-3xl font-bold text-[#2d4635] mb-4 leading-snug"></h3>
                             <p id="q-desc" class="text-gray-500 mb-8 whitespace-pre-line text-lg"></p>
 
-                            <!-- 選擇題選項容器 (改為三選一) -->
+                            <!-- 選擇題選項容器 -->
                             <div id="q-options" class="grid gap-4 w-full"></div>
                             
                             <!-- 簡答題輸入容器 -->
@@ -155,6 +158,7 @@
                         </div>
                     </div>
 
+                    <!-- 視圖：技能檢核表 -->
                     <div id="view-checklist" class="hidden space-y-6 fade-in">
                         <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-4 no-print">
                             <h3 class="text-2xl md:text-3xl font-bold text-blue-900">AI 技能與倫理檢核</h3>
@@ -176,6 +180,7 @@
                         </div>
                     </div>
 
+                    <!-- 視圖：綜合結果與匯出 -->
                     <div id="view-result" class="hidden space-y-8 fade-in">
                         
                         <div class="flex justify-between items-center no-print mb-6">
@@ -183,21 +188,21 @@
                             <button onclick="backToMenu()" class="text-gray-400 hover:text-gray-700 flex items-center gap-1"><span class="text-lg">←</span> 返回修改</button>
                         </div>
 
-                        <!-- 兩欄式報告版面 (列印時也是兩欄或依序排版) -->
+                        <!-- 兩欄式報告版面 -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print:grid-cols-1 print:gap-8">
                             
-                            <!-- 心智測驗總結 -->
+                            <!-- 心智測驗總結區 -->
                             <div class="space-y-4">
                                 <h4 class="font-bold text-xl text-[#8b5e3c] border-b-2 border-[#d4a373] pb-2 flex items-center gap-2">
-                                    <span>🧠</span> 心智實驗室 反思紀錄
+                                    <span>🧠</span> 第一區：心智進化紀錄
                                 </h4>
                                 <div id="summary-quiz" class="space-y-4 text-sm text-gray-700"></div>
                             </div>
 
-                            <!-- 技能檢核總結 -->
+                            <!-- 技能檢核總結區 -->
                             <div class="space-y-4">
                                 <h4 class="font-bold text-xl text-blue-800 border-b-2 border-blue-300 pb-2 flex items-center gap-2">
-                                    <span>✅</span> AI 技能與倫理 達成狀況
+                                    <span>✅</span> 第二區：技能達成狀況
                                 </h4>
                                 <div id="summary-checklist" class="space-y-3 text-sm text-gray-700"></div>
                             </div>
@@ -225,8 +230,7 @@
     </footer>
 
     <script>
-        // 定義三選一的心智測驗題庫 (選項順序固定，避免每次重新渲染錯亂)
-        // 設計理念：A=常規競爭陷阱(代理人), B=看似積極但缺乏槓桿的乖學生陷阱, C=Naval槓桿思維(委託人)
+        // 定義三選一的心智測驗題庫 (選項順序固定，加入常規思維/乖學生陷阱/Naval思維)
         const quizData = [
             { 
               type: 'mcq', 
@@ -250,7 +254,7 @@
               type: 'mcq', 
               q: "3. 【委託人與代理人框架】在這個小組 AI 開發專案中，你認為自己的角色是什麼？", 
               opts: [
-                  "【打工仔代理人】我是來完成教務處和老師規定的任務，隨便做做，拿個研習證明就好。", 
+                  "【打工作代理人】我是來完成教務處和老師規定的任務，隨便做做，拿個研習證明就好。", 
                   "【乖學生代理人】我會把被分配到的份內工作做好，不拖累團隊，但最後的決定權交給組長或老師就好。",
                   "【專案擁有者】我是這個專案的「委託人」，這是我未來能力的資產，我要對最終成品的品質負全責。"
               ] 
@@ -276,16 +280,16 @@
             { 
               type: 'text', 
               q: "6. 【禁區警示：應該 vs 選擇】", 
-              desc: "Naval 說：「當『應該』出現在腦海時，代表你屈服於社會制約。」\n你打算如何轉變心態，從「我應該來上暑輔」變成「我主動選擇利用 AI 槓桿」？" 
+              desc: "Naval 說：「當『應該』出現在腦海時，代表你屈服於社會制約。」\n\n回想一下，在這次營隊中，你打算如何轉變心態，從「我應該來上暑輔」變成「我主動選擇利用 AI 槓桿」？" 
             },
             { 
               type: 'text', 
               q: "7. 【定義你的特殊知識】", 
-              desc: "結合你高二第二類組的背景，你希望能在這三週長出什麼樣的「特殊知識」？（例如：精準的 Prompt 需求描述能力、拆解系統的邏輯等）" 
+              desc: "結合你高二第二類組的背景，你希望自己能在這三週長出什麼樣的「特殊知識」？（例如：精準的需求描述能力、拆解系統的邏輯等）" 
             }
         ];
 
-        // AI 技能檢核表資料 (保留原先設定)
+        // AI 技能檢核表資料
         const checklistData = [
             "我已了解 Agentic AI 與一般聊天 AI 的差異，並能具體說明。",
             "我已成功安裝並登入 OpenAI Codex (或相關 AI 平台) 開發環境。",
@@ -354,18 +358,24 @@
                 txtDiv.classList.add('hidden');
                 
                 // 渲染三個選項，加入 hover 效果與微小的延遲出現動畫
-                optsDiv.innerHTML = data.opts.map((opt, idx) => `
+                optsDiv.innerHTML = data.opts.map((opt, idx) => {
+                    // 檢查是否曾經選過這個選項 (用於後測覆蓋或回顧)
+                    const existingAns = userQuizAnswers.find(a => a.q === data.q);
+                    const isSelected = existingAns && existingAns.a === opt;
+                    const borderClass = isSelected ? 'border-[#d4a373] bg-orange-50' : 'border-gray-100 bg-white';
+                    
+                    return `
                     <button onclick="handleMCQ('${opt.replace(/'/g, "\\'")}')" 
-                            class="w-full text-left p-5 rounded-2xl border-2 border-gray-100 hover:border-[#d4a373] hover:bg-orange-50 transition-all duration-200 shadow-sm bg-white hover:shadow-md transform hover:-translate-y-0.5 animate-[fadeIn_0.3s_ease-out_both]"
+                            class="w-full text-left p-5 rounded-2xl border-2 ${borderClass} hover:border-[#d4a373] hover:bg-orange-50 transition-all duration-200 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 animate-[fadeIn_0.3s_ease-out_both]"
                             style="animation-delay: ${idx * 0.1}s">
                         <span class="text-gray-700 text-[1.05rem] leading-relaxed">${opt}</span>
                     </button>
-                `).join('');
+                `}).join('');
             } else {
                 optsDiv.classList.add('hidden');
                 txtDiv.classList.remove('hidden');
                 
-                // 如果之前有答過，帶入舊答案
+                // 如果之前有答過，帶入舊答案供學生直接修改與對比
                 const existingAnswer = userQuizAnswers.find(a => a.q === data.q);
                 txtArea.value = existingAnswer ? existingAnswer.a : "";
                 
@@ -374,7 +384,7 @@
         }
 
         function handleMCQ(answerText) {
-            // 尋找是否已答過此題，若有則覆蓋，無則新增
+            // 尋找是否已答過此題，若有則覆蓋，無則新增 (支援前後測直接更新)
             const existingIdx = userQuizAnswers.findIndex(a => a.q === quizData[currentQIndex].q);
             if (existingIdx > -1) {
                 userQuizAnswers[existingIdx].a = answerText;
@@ -451,7 +461,7 @@
             if (userQuizAnswers.length === 0) {
                 quizSummary.innerHTML = `
                     <div class="bg-gray-50 border border-dashed border-gray-300 p-6 rounded-2xl text-center text-gray-500">
-                        尚未進行心智測驗。請返回首頁進入「第一區」作答。
+                        尚未進行心智測驗。請返回首頁進入作答，方可對比成長。
                     </div>`;
             } else {
                 quizSummary.innerHTML = userQuizAnswers.map(ans => `
@@ -478,7 +488,7 @@
             if (completed === 0) {
                 checkSummary.innerHTML = `
                     <div class="bg-gray-50 border border-dashed border-gray-300 p-6 rounded-2xl text-center text-gray-500">
-                        尚未進行技能檢核。請返回首頁進入「第二區」勾選。
+                        尚未進行技能檢核。請返回首頁進入第二區進行勾選。
                     </div>`;
             } else {
                 let html = '<div class="space-y-3 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">';
